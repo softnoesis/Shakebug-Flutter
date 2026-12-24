@@ -7,154 +7,23 @@ Sign up for a service at https://www.shakebug.com
 
 ## Installation
 
-###  Gradle
-
-Add this line to your build.gradle file.
-
-```groovy
-implementation 'com.softnoesis.shakebug:ShakeBug:1.2.37'
+```bash
+flutter pub add shakebug
 ```
 
 ## Usage
 
-In your `Application class` or `Launching activity` add this line to your `onCreate` method.
+```dart
+import 'package:shakebug/shakebug.dart';
 
-**Java**
-```java
- ShakeBug.sharedInstance().initiateWithFlutterKey(this, "<Your Key>");
-```
-**Kotlin**
-```kotlin
- ShakeBug.sharedInstance().initiateWithFlutterKey(this,"<Your Key>")
-```
-
-Be sure to replace `<Your Key>` with your application key which given by ShakeBug website.
-
-Then, update the following sdkVersion to your app's `build.gradle` file:
-```gradle
-android {
-    compileSdk 33
-        defaultConfig {
-             ...
-             targetSdk 33
-             ...
-        }
-        ...
-}```
+ShakebugSDK(
+  androidAppKey: 'YOUR_ANDROID_APP_KEY',
+  iosAppKey: 'YOUR_IOS_APP_KEY',
+  child: const MyApp(),
+);
 ```
 
-You may also need to add the following to your project/build.gradle file:
-
-```gradle
-buildscript {
-    repositories {
-        mavenCentral()
-        maven { url 'https://jitpack.io' }
-    }
-}
-```
-
-For a seamless experience with our SDK, include maven { url 'https://jitpack.io' } in your build.gradle file under allprojects > repositories . Avoid potential issues and enjoy smooth integration.
-
-```gradle
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-        maven { url 'https://jitpack.io' }
-    }
-}
-```
-
-###  Update MainActivity.kt OR MainActivity.java
-
-Add this code to your MainActivity file.
-
-```java
-public class MainActivity extends FlutterActivity {
-    private SensorManager mSensorManager;
-    private ShakeBugShakeEventListener mSensorListener;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        ShakeBug.sharedInstance().initiateWithFlutterKey(this, "<Your-API-Key>");
-        initializeShakeDetection();
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (mSensorManager != null && mSensorListener != null) {
-            Sensor accelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-            if (accelerometer != null) {
-                mSensorManager.registerListener(mSensorListener, accelerometer, SensorManager.SENSOR_DELAY_UI);
-            }
-        }
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        if (mSensorManager != null && mSensorListener != null) {
-            mSensorManager.unregisterListener(mSensorListener);
-        }
-    }
-
-    private void initializeShakeDetection() {
-        mSensorManager = (SensorManager) this.getSystemService(Context.SENSOR_SERVICE);
-        mSensorListener = new ShakeBugShakeEventListener();
-        mSensorListener.setOnShakeListener(this::captureScreenshot);
-    }
-
-    private void captureScreenshot() {
-        FrameLayout content = findViewById(android.R.id.content);
-        FlutterView flutterView = (FlutterView) content.getChildAt(0);
-
-        if (flutterView == null) {
-            Log.e("ShakeBug", "FlutterView not found");
-            return;
-        }
-
-        SurfaceView surfaceView = (SurfaceView) flutterView.getChildAt(0);
-        surfaceView.post(() -> {
-            Bitmap screenshot = Bitmap.createBitmap(surfaceView.getWidth(), surfaceView.getHeight(), Bitmap.Config.ARGB_8888);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                PixelCopy.request(surfaceView, screenshot, result -> {
-                    if (result == PixelCopy.SUCCESS) {
-                        ShakeBug.sharedInstance().flutterScreenshot(screenshot, this);
-                    } else {
-                        Log.e("ShakeBug", "Screenshot failed");
-                    }
-                }, new Handler());
-            } else {
-                Log.e("ShakeBug", "PixelCopy requires Android Nougat or higher.");
-            }
-        });
-    }
-}
-```
-Imports
-
-```java
-import android.content.Context;
-import android.graphics.Bitmap;
-import android.hardware.Sensor;
-import android.hardware.SensorManager;
-import android.os.Build;
-import android.os.Bundle;
-import android.os.Handler;
-import android.util.Log;
-import android.view.PixelCopy;
-import android.view.SurfaceView;
-import android.widget.FrameLayout;
-
-import com.softnoesis.shakebuglibrary.ShakeBug;
-import com.softnoesis.shakebuglibrary.ShakeBugShakeEventListener;
-
-import io.flutter.embedding.android.FlutterActivity;
-import io.flutter.embedding.android.FlutterView;
-```
+Full setup and permissions: https://pub.dev/packages/shakebug
 
 ## Optional Settings
 
